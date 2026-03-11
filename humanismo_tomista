@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hacia un Humanismo Tomista — USTA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #009B9A;
+    --teal-dark: #007A79;
+    --teal-light: #4EC5C4;
+    --gold: #E8B84B;
+    --cream: #F7F3EE;
+    --navy: #1A2B4A;
+    --text: #2D2D2D;
+    --white: #FFFFFF;
+    --gray: #6B7280;
+    --teal-pale: #E0F5F5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ── SLIDE ENGINE ── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    transform: translateX(60px);
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateX(0);
+  }
+  .slide.exit {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  /* ── NAV ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(26,43,74,0.9);
+    border: 1px solid rgba(0,155,154,0.3);
+    padding: 10px 20px;
+    border-radius: 50px;
+    backdrop-filter: blur(12px);
+    z-index: 1000;
+  }
+  .nav-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--teal); border-color: var(--teal); }
+  .slide-counter {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    min-width: 48px;
+    text-align: center;
+  }
+  .nav-dots {
+    display: flex; gap: 6px;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--teal); width: 18px; border-radius: 3px; }
+
+  /* ── TIMER ── */
+  .timer-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    z-index: 999;
+  }
+  .timer-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal), var(--gold));
+    transition: width 1s linear;
+  }
+  .timer-label {
+    position: fixed;
+    top: 10px; right: 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    z-index: 999;
+  }
+
+  /* ── SECTION LABEL ── */
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--teal-light);
+    padding: 4px 12px;
+    border: 1px solid var(--teal-light);
+    border-radius: 20px;
+    display: inline-block;
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 0 — PORTADA
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s0 {
+    background: linear-gradient(135deg, #0A1929 0%, #0D3350 50%, #0A2A3A 100%);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+  #s0::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 80%, rgba(0,155,154,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 20%, rgba(232,184,75,0.08) 0%, transparent 50%);
+  }
+  .portada-waves {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 200px;
+    overflow: hidden;
+  }
+  .portada-waves svg { width: 100%; height: 100%; }
+  .portada-content { position: relative; z-index: 2; }
+  .portada-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--teal-light);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .portada-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+  .portada-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .portada-subtitle {
+    font-size: 16px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .portada-pills {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 0.8s 1.2s forwards;
+  }
+  .pill {
+    padding: 8px 20px;
+    border: 1px solid rgba(0,155,154,0.4);
+    border-radius: 30px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    background: rgba(0,155,154,0.1);
+  }
+  .pill.gold {
+    border-color: rgba(232,184,75,0.4);
+    background: rgba(232,184,75,0.1);
+    color: var(--gold);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 1 — INTRODUCCIÓN
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s1 {
+    background: var(--cream);
+    color: var(--text);
+  }
+  .intro-header {
+    background: var(--teal);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .intro-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: white;
+  }
+  .intro-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .intro-left {
+    padding: 40px 48px;
+    background: var(--cream);
+  }
+  .intro-right {
+    background: var(--navy);
+    padding: 40px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .intro-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.6;
+    border-left: 3px solid var(--gold);
+    padding-left: 20px;
+  }
+  .roadmap {
+    display: flex; flex-direction: column; gap: 12px; margin-top: 20px;
+  }
+  .roadmap-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    background: rgba(0,155,154,0.1);
+    border-radius: 8px;
+    border-left: 3px solid var(--teal);
+  }
+  .roadmap-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--teal);
+    min-width: 28px;
+  }
+  .roadmap-text { font-size: 14px; color: var(--text); font-weight: 500; }
+  .intro-p { font-size: 15px; line-height: 1.8; color: var(--text); margin-bottom: 16px; }
+  .highlight-box {
+    background: rgba(0,155,154,0.08);
+    border: 1px solid rgba(0,155,154,0.3);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--navy);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 2 — ORDEN DE PREDICADORES
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s2 {
+    background: linear-gradient(160deg, #0F2544 0%, #0A1929 100%);
+  }
+  .s2-header {
+    padding: 28px 48px;
+    border-bottom: 1px solid rgba(0,155,154,0.2);
+  }
+  .s2-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--white);
+  }
+  .s2-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    padding: 32px 48px;
+    align-items: start;
+  }
+  .orden-info p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 16px;
+  }
+  .orden-facts {
+    display: flex; flex-direction: column; gap: 12px;
+    margin-top: 8px;
+  }
+  .fact-row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px;
+    background: rgba(0,155,154,0.1);
+    border-radius: 8px;
+    border-left: 3px solid var(--teal);
+  }
+  .fact-icon { font-size: 20px; }
+  .fact-text { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+  .fact-bold { font-weight: 600; color: var(--teal-light); display: block; }
+  .pilares-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .pilar-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(0,155,154,0.2);
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .pilar-card:hover {
+    background: rgba(0,155,154,0.15);
+    border-color: var(--teal);
+    transform: translateY(-2px);
+  }
+  .pilar-emoji { font-size: 24px; margin-bottom: 8px; }
+  .pilar-title { font-size: 13px; font-weight: 600; color: var(--teal-light); margin-bottom: 4px; }
+  .pilar-desc { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 3 — PERSONAJES (TABS)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s3 {
+    background: var(--cream);
+    color: var(--text);
+  }
+  .s3-header {
+    background: var(--navy);
+    padding: 24px 48px;
+  }
+  .s3-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: white;
+  }
+  .personajes-tabs {
+    display: flex; gap: 0;
+    background: rgba(26,43,74,0.05);
+    border-bottom: 2px solid rgba(0,155,154,0.15);
+    padding: 0 48px;
+  }
+  .tab-btn {
+    padding: 14px 24px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    color: var(--teal-dark);
+    border-bottom-color: var(--teal);
+  }
+  .tab-btn:hover { color: var(--teal); }
+  .tab-content { display: none; flex: 1; padding: 32px 48px; }
+  .tab-content.active { display: flex; gap: 32px; }
+  .personaje-left { flex: 1; }
+  .personaje-right { width: 280px; }
+  .personaje-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .personaje-dates {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--teal);
+    margin-bottom: 20px;
+    letter-spacing: 0.1em;
+  }
+  .personaje-desc {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+  .aportes-list {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .aporte-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .aporte-dot {
+    width: 8px; height: 8px;
+    background: var(--teal);
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .personaje-card {
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 24px;
+    height: 100%;
+  }
+  .personaje-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    margin-bottom: 16px;
+  }
+  .personaje-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .personaje-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.6;
+    border-left: 2px solid var(--gold);
+    padding-left: 16px;
+  }
+  .keyword-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .keyword {
+    padding: 4px 12px;
+    background: rgba(0,155,154,0.15);
+    border: 1px solid rgba(0,155,154,0.3);
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--teal-light);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 4 — PRINCIPIOS (3 tarjetas)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s4 {
+    background: linear-gradient(160deg, #0A1929 0%, #0D2B40 100%);
+  }
+  .s4-header {
+    padding: 28px 48px;
+  }
+  .s4-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: white;
+  }
+  .principios-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    padding: 0 48px 48px;
+  }
+  .principio-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: all 0.4s;
+    position: relative;
+    overflow: hidden;
+  }
+  .principio-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--teal));
+    transform: scaleX(0);
+    transition: transform 0.4s;
+    transform-origin: left;
+  }
+  .principio-card:hover::before { transform: scaleX(1); }
+  .principio-card:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.2);
+    transform: translateY(-4px);
+  }
+  .pc-icon { font-size: 40px; margin-bottom: 16px; }
+  .pc-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+  .pc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+  .pc-desc { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.7; flex: 1; }
+  .pc-keywords { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+  .pc-kw {
+    padding: 3px 10px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 20px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 5 — VIRTUDES (expandible)
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s5 {
+    background: var(--cream);
+    color: var(--text);
+  }
+  .s5-header {
+    background: linear-gradient(90deg, var(--teal), var(--teal-dark));
+    padding: 24px 48px;
+  }
+  .s5-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    color: white;
+  }
+  .s5-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    overflow: hidden;
+  }
+  .virtud-left {
+    padding: 32px 40px;
+    border-right: 1px solid rgba(0,155,154,0.15);
+    overflow-y: auto;
+  }
+  .virtud-right {
+    padding: 32px 40px;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .virtud-left p { font-size: 14px; line-height: 1.8; color: var(--text); margin-bottom: 14px; }
+  .accordion { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .acc-item {
+    border: 1px solid rgba(0,155,154,0.2);
+    border-radius: 10px;
+    overflow: hidden;
+    background: white;
+  }
+  .acc-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: white;
+    transition: background 0.2s;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--navy);
+  }
+  .acc-header:hover { background: var(--teal-pale); }
+  .acc-header.open { background: var(--teal); color: white; }
+  .acc-arrow { transition: transform 0.3s; font-size: 12px; }
+  .acc-header.open .acc-arrow { transform: rotate(180deg); }
+  .acc-body {
+    display: none;
+    padding: 14px 18px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    background: rgba(0,155,154,0.03);
+    border-top: 1px solid rgba(0,155,154,0.1);
+  }
+  .acc-body.open { display: block; }
+  .virtue-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .vd-box {
+    padding: 14px 28px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    width: 100%;
+    max-width: 280px;
+  }
+  .vd-box.top { background: var(--gold); color: var(--navy); }
+  .vd-box.mid { background: var(--teal); color: white; }
+  .vd-box.bot { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8); border: 1px solid rgba(255,255,255,0.1); }
+  .vd-arrow { color: rgba(255,255,255,0.3); font-size: 20px; }
+  .virtud-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-style: italic;
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+    border-left: 3px solid var(--gold);
+    padding-left: 20px;
+    margin-top: 20px;
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 6 — MULTIDIMENSIONAL
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s6 {
+    background: linear-gradient(160deg, #062030 0%, #0A2A3A 100%);
+  }
+  .s6-header {
+    padding: 24px 48px;
+    border-bottom: 1px solid rgba(0,155,154,0.15);
+  }
+  .s6-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    color: white;
+  }
+  .s6-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 40px;
+    padding: 28px 48px;
+    align-items: start;
+  }
+  .dim-wheel {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin: 0 auto;
+  }
+  .dim-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: var(--teal);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    z-index: 2;
+    cursor: default;
+  }
+  .dim-item {
+    position: absolute;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 2px solid rgba(0,155,154,0.4);
+    background: rgba(0,155,154,0.1);
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    cursor: pointer;
+    transition: all 0.3s;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dim-item:hover, .dim-item.selected {
+    background: var(--teal);
+    border-color: var(--teal-light);
+    transform: scale(1.1);
+  }
+  .dim-item .dim-emoji { font-size: 18px; }
+  .dim-item .dim-label { font-size: 9px; }
+  /* positions */
+  .dim-item:nth-child(1) { top: -10px; left: 50%; transform: translateX(-50%); }
+  .dim-item:nth-child(2) { top: 30px; right: -10px; }
+  .dim-item:nth-child(3) { bottom: 30px; right: -10px; }
+  .dim-item:nth-child(4) { bottom: -10px; left: 50%; transform: translateX(-50%); }
+  .dim-item:nth-child(5) { bottom: 30px; left: -10px; }
+  .dim-item:nth-child(6) { top: 30px; left: -10px; }
+  .dim-item:nth-child(7) { top: 50%; right: -40px; transform: translateY(-50%); }
+  .dim-detail {
+    color: rgba(255,255,255,0.75);
+  }
+  .dim-detail h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: white;
+    margin-bottom: 12px;
+  }
+  .dim-detail p { font-size: 14px; line-height: 1.8; margin-bottom: 12px; }
+  .kant-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px;
+  }
+  .kant-box {
+    padding: 16px;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .kant-box.ser { background: rgba(0,155,154,0.2); border: 1px solid rgba(0,155,154,0.3); }
+  .kant-box.hacer { background: rgba(232,184,75,0.15); border: 1px solid rgba(232,184,75,0.3); }
+  .kant-box.obrar { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); }
+  .kant-box-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+  }
+  .kant-box-desc { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 7 — FORMACIÓN INTEGRAL
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s7 {
+    background: var(--cream);
+    color: var(--text);
+  }
+  .s7-header {
+    background: var(--gold);
+    padding: 24px 48px;
+  }
+  .s7-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .s7-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    overflow: hidden;
+  }
+  .s7-left {
+    padding: 32px 40px;
+    overflow-y: auto;
+  }
+  .s7-right {
+    background: var(--navy);
+    padding: 32px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+  .s7-left p { font-size: 14px; line-height: 1.8; color: var(--text); margin-bottom: 14px; }
+  .formacion-steps {
+    display: flex; flex-direction: column; gap: 16px; margin-top: 8px;
+  }
+  .fs-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    border-left: 4px solid var(--teal);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .fs-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--teal);
+    line-height: 1;
+    min-width: 36px;
+  }
+  .fs-content h4 { font-size: 14px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+  .fs-content p { font-size: 13px; color: var(--gray); line-height: 1.5; margin: 0; }
+  .perfil-tomasino {
+    background: rgba(0,155,154,0.1);
+    border: 1px solid rgba(0,155,154,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 8px;
+  }
+  .pt-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--teal-light);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .pt-list { display: flex; flex-direction: column; gap: 10px; }
+  .pt-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 14px;
+    color: rgba(255,255,255,0.8);
+  }
+  .pt-icon { font-size: 20px; }
+  .big-quote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-style: italic;
+    color: white;
+    line-height: 1.5;
+    border-left: 3px solid var(--gold);
+    padding-left: 20px;
+  }
+
+  /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     SLIDE 8 — REFLEXIÓN FINAL / ACTIVIDAD
+  ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+  #s8 {
+    background: linear-gradient(135deg, #0A1929 0%, #0D3350 60%, #0A2A3A 100%);
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+  }
+  #s8::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 50% 40% at 30% 70%, rgba(232,184,75,0.1) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 70% 30%, rgba(0,155,154,0.12) 0%, transparent 60%);
+  }
+  .reflexion-content { position: relative; z-index: 2; max-width: 780px; }
+  .reflexion-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .reflexion-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 300;
+    color: white;
+    line-height: 1.2;
+    margin-bottom: 32px;
+  }
+  .reflexion-questions {
+    display: flex; flex-direction: column; gap: 16px; margin-bottom: 40px;
+  }
+  .rq {
+    padding: 18px 28px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    font-size: 16px;
+    color: rgba(255,255,255,0.85);
+    font-style: italic;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    text-align: left;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .rq:hover {
+    background: rgba(0,155,154,0.15);
+    border-color: var(--teal);
+    transform: translateX(4px);
+  }
+  .rq::before { content: '❝ '; color: var(--gold); }
+  .actividad-box {
+    background: var(--teal);
+    border-radius: 16px;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    text-align: left;
+  }
+  .act-icon { font-size: 36px; }
+  .act-text h4 { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.7); margin-bottom: 6px; font-family: 'Space Mono', monospace; }
+  .act-text p { font-size: 15px; color: white; line-height: 1.6; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLLBARS */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,155,154,0.4); border-radius: 2px; }
+
+  /* PROGRESS STEPS */
+  .progress-steps {
+    display: flex;
+    gap: 0;
+    padding: 0 48px 16px;
+    align-items: center;
+  }
+  .ps-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    font-family: 'Space Mono', monospace;
+  }
+  .ps-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+  .ps-item.done .ps-num { background: var(--teal); color: white; }
+  .ps-item.done { color: rgba(255,255,255,0.7); }
+  .ps-line {
+    height: 1px;
+    flex: 1;
+    background: rgba(255,255,255,0.1);
+    margin: 0 4px;
+  }
+  .ps-line.done { background: var(--teal); }
+</style>
+</head>
+<body>
+
+<!-- TIMER -->
+<div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:0%"></div></div>
+<div class="timer-label" id="timerLabel">0:00 / 40:00</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 0 — PORTADA
+═══════════════════════════════════════════ -->
+<div class="slide active" id="s0">
+  <div class="portada-content">
+    <div class="portada-eyebrow">Humanismo, Sociedad y Ética — Especialización SST · USTA Bucaramanga</div>
+    <h1 class="portada-title">Hacia un<br><em>Humanismo Tomista</em></h1>
+    <p class="portada-subtitle">Sección 3 · Departamento de Humanidades</p>
+    <div class="portada-pills">
+      <span class="pill">40 minutos</span>
+      <span class="pill">Especialización en SST</span>
+      <span class="pill gold">✦ Facientes Veritatem</span>
+    </div>
+  </div>
+  <div class="portada-waves">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path d="M0,100 C200,160 400,40 600,100 C800,160 1000,40 1200,100 C1300,130 1380,110 1440,100 L1440,200 L0,200 Z" fill="rgba(0,155,154,0.15)"/>
+      <path d="M0,130 C300,80 500,160 800,120 C1000,90 1200,160 1440,130 L1440,200 L0,200 Z" fill="rgba(0,155,154,0.08)"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 1 — INTRODUCCIÓN
+═══════════════════════════════════════════ -->
+<div class="slide" id="s1">
+  <div class="intro-header">
+    <span class="section-tag" style="border-color:rgba(255,255,255,0.4);color:rgba(255,255,255,0.8);">Introducción</span>
+    <h2>¿De qué trata esta sección?</h2>
+  </div>
+  <div class="intro-body">
+    <div class="intro-left">
+      <p class="intro-p">La Sección 3 es la propuesta <strong>concreta</strong> de la USTA para sus egresados: después de conocer las problemáticas contemporáneas (S1) y las teorías éticas (S2), ahora exploramos <strong>la respuesta tomista</strong>.</p>
+      <p class="intro-p">El objetivo es desarrollar <strong>actitudes y habilidades</strong> que permitan transformar instituciones y acciones hacia la solidaridad con toda forma de vida.</p>
+      <div class="highlight-box">
+        🎯 <strong>Propósito de clase:</strong> Comprender cómo el pensamiento dominicano-tomista fundamenta la filosofía institucional de la USTA y su visión de formación integral.
+      </div>
+      <div class="roadmap" style="margin-top:20px">
+        <div class="roadmap-item"><span class="roadmap-num">1</span><span class="roadmap-text">La Orden de Predicadores y sus figuras clave</span></div>
+        <div class="roadmap-item"><span class="roadmap-num">2</span><span class="roadmap-text">Principios de la filosofía institucional</span></div>
+        <div class="roadmap-item"><span class="roadmap-num">3</span><span class="roadmap-text">Formación en virtudes, multidimensionalidad, integralidad</span></div>
+        <div class="roadmap-item"><span class="roadmap-num">4</span><span class="roadmap-text">Reflexión y aplicación profesional en SST</span></div>
+      </div>
+    </div>
+    <div class="intro-right">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--teal-light);text-transform:uppercase;margin-bottom:8px;">Contexto del módulo</div>
+      <p class="intro-quote">"El objetivo fundamental es promover la formación integral de las personas en cuanto ser racional, capaz de auto-dirigir la propia vida e intervenir como agente de convivencia."</p>
+      <div style="margin-top:20px;font-size:13px;color:rgba(255,255,255,0.5);">— USTA, Proyecto Educativo Institucional, 2004</div>
+      <div style="margin-top:28px;padding:16px;background:rgba(232,184,75,0.1);border:1px solid rgba(232,184,75,0.3);border-radius:10px;">
+        <div style="font-size:12px;color:var(--gold);font-weight:600;margin-bottom:8px;">💡 Para tu clase de hoy</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.75);line-height:1.6;">Conecta cada concepto con tu práctica como profesional de SST: ¿Cómo se aplica la virtud en el trabajo de campo? ¿Cómo vives la multidimensionalidad con tus equipos?</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 2 — ORDEN DE PREDICADORES
+═══════════════════════════════════════════ -->
+<div class="slide" id="s2">
+  <div class="s2-header">
+    <span class="section-tag">Parte 1</span>
+    <h2 style="margin-top:8px">La USTA desde la Orden de Predicadores</h2>
+  </div>
+  <div class="s2-body">
+    <div class="orden-info">
+      <p>Hace <strong style="color:var(--teal-light)">800 años</strong> en Europa, bajo el lema <em style="color:var(--gold)">Facientes Veritatem</em> ("haciendo la verdad"), Santo Domingo de Guzmán fundó la Orden de Predicadores — la raíz histórica de la Universidad Santo Tomás.</p>
+      <p>La Comunidad Dominicana siempre se destacó por su énfasis en la <strong style="color:var(--teal-light)">educación, la investigación y la búsqueda de la verdad</strong>, estableciendo universidades en Europa, Asia y América Latina.</p>
+      <div class="orden-facts">
+        <div class="fact-row">
+          <span class="fact-icon">📖</span>
+          <div class="fact-text">
+            <span class="fact-bold">Ordo Praedicatorum (O.P.)</span>
+            Confirmada por el Papa Honorio III el 22 de diciembre de 1216.
+          </div>
+        </div>
+        <div class="fact-row">
+          <span class="fact-icon">🏛️</span>
+          <div class="fact-text">
+            <span class="fact-bold">USTA Colombia — fundada el 13 de junio de 1580</span>
+            Una de las universidades más antiguas de América Latina, fundada por frailes dominicos.
+          </div>
+        </div>
+        <div class="fact-row">
+          <span class="fact-icon">⚖️</span>
+          <div class="fact-text">
+            <span class="fact-bold">Fe y Ciencia: dos caminos, un fin</span>
+            El conocimiento racional y el teológico se complementan para discernir el bien y el mal.
+          </div>
+        </div>
+        <div class="fact-row">
+          <span class="fact-icon">🌿</span>
+          <div class="fact-text">
+            <span class="fact-bold">Pilares éticos: dignidad, justicia y ecología</span>
+            El respeto a todos los seres vivos parte de la Creación Divina y el pensamiento aristotélico.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--teal-light);text-transform:uppercase;margin-bottom:16px;">Pilares dominicano-tomistas</div>
+      <div class="pilares-grid">
+        <div class="pilar-card" style="--accent:var(--teal)">
+          <div class="pilar-emoji">🕊️</div>
+          <div class="pilar-title">Dignidad Humana</div>
+          <div class="pilar-desc">El ser humano fue creado a imagen y semejanza divina: su dignidad es intrínseca e inviolable en cualquier circunstancia.</div>
+        </div>
+        <div class="pilar-card" style="--accent:var(--gold)">
+          <div class="pilar-emoji">⚖️</div>
+          <div class="pilar-title">Justicia</div>
+          <div class="pilar-desc">Virtud cardinal que guía la vida ética y la acción transformadora de la realidad social e institucional.</div>
+        </div>
+        <div class="pilar-card" style="--accent:var(--teal-light)">
+          <div class="pilar-emoji">🔬</div>
+          <div class="pilar-title">Razón y Ciencia</div>
+          <div class="pilar-desc">La Comunidad Dominicana impulsó la investigación científica como camino hacia la verdad, en armonía con la fe.</div>
+        </div>
+        <div class="pilar-card" style="--accent:#E8A04B">
+          <div class="pilar-emoji">🌱</div>
+          <div class="pilar-title">Bien Común y Ecología</div>
+          <div class="pilar-desc">Economía del bien común, respeto a los animales, responsabilidad ecológica: legado vivo para el mundo actual.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 3 — LOS 4 PERSONAJES
+═══════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="s3-header">
+    <span class="section-tag" style="border-color:rgba(78,197,196,0.5);color:var(--teal-light)">Figuras clave</span>
+    <h2 style="margin-top:8px">Pensadores que forjaron la USTA</h2>
+  </div>
+  <div class="personajes-tabs">
+    <button class="tab-btn active" onclick="openTab(0)">⛪ Domingo de Guzmán</button>
+    <button class="tab-btn" onclick="openTab(1)">🔭 Alberto Magno</button>
+    <button class="tab-btn" onclick="openTab(2)">✍️ Tomás de Aquino</button>
+    <button class="tab-btn" onclick="openTab(3)">⚖️ Bartolomé de las Casas</button>
+  </div>
+
+  <!-- TAB 0 -->
+  <div class="tab-content active" id="tab0">
+    <div class="personaje-left">
+      <div class="personaje-name">Santo Domingo<br>de Guzmán</div>
+      <div class="personaje-dates">1170 — 1221 · Caleruega, España</div>
+      <p class="personaje-desc">Fundador de la Orden de Predicadores. Estableció las bases éticas y espirituales de la comunidad dominicana, con un fuerte compromiso con la educación, la vida íntegra y la búsqueda incesante de la verdad.</p>
+      <p class="personaje-desc">Su pensamiento se centró en la <strong>promoción de la dignidad humana</strong> y la lucha contra toda forma de violencia a través de la persuasión y la razón — no la coerción.</p>
+      <div class="aportes-list">
+        <div class="aporte-item"><div class="aporte-dot"></div>Fundó la Orden de Predicadores (O.P.) en 1216</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Promovió la educación como camino de evangelización</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Defendió la persuasión racional frente a la violencia</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Inspiró el lema institucional: <em>Facientes Veritatem</em></div>
+      </div>
+    </div>
+    <div class="personaje-right">
+      <div class="personaje-card">
+        <div class="personaje-avatar">⛪</div>
+        <div class="personaje-label">Legado principal</div>
+        <div class="personaje-quote">"La verdad no se impone, se predica con la vida y la razón."</div>
+        <div class="keyword-tags">
+          <span class="keyword">Educación</span>
+          <span class="keyword">Verdad</span>
+          <span class="keyword">Persuasión</span>
+          <span class="keyword">Dignidad</span>
+          <span class="keyword">Orden O.P.</span>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:rgba(232,184,75,0.1);border-radius:8px;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;">
+          <strong style="color:var(--gold)">Conexión con SST:</strong> El liderazgo sin coerción, basado en la razón y el ejemplo, es esencial en la gestión de seguridad.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="tab-content" id="tab1">
+    <div class="personaje-left">
+      <div class="personaje-name">Alberto Magno<br>de Colonia</div>
+      <div class="personaje-dates">1193 — 1280 · Baviera, Alemania</div>
+      <p class="personaje-desc">Fraile dominicano y uno de los científicos más prolíficos de la Edad Media. Realizó cerca de <strong>40 descubrimientos</strong> y fue el maestro de Tomás de Aquino en París. Sus aportes abarcan 21 volúmenes.</p>
+      <p class="personaje-desc">Gran traductor y sistematizador del pensamiento de Aristóteles, sentó las bases para la síntesis entre fe y ciencia que caracteriza al tomismo.</p>
+      <div class="aportes-list">
+        <div class="aporte-item"><div class="aporte-dot"></div>Lógica, Física, Astronomía, Botánica, Zoología, Política</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Músico, moralista, filósofo del derecho y la amistad</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Investigador de la naturaleza por observación y experimentación</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Armonía entre fe y ciencia como pilares de la investigación cristiana</div>
+      </div>
+    </div>
+    <div class="personaje-right">
+      <div class="personaje-card">
+        <div class="personaje-avatar">🔭</div>
+        <div class="personaje-label">Legado principal</div>
+        <div class="personaje-quote">"El conocimiento científico y la fe se complementan en la búsqueda de la verdad."</div>
+        <div class="keyword-tags">
+          <span class="keyword">Ciencia</span>
+          <span class="keyword">Investigación</span>
+          <span class="keyword">Aristóteles</span>
+          <span class="keyword">Fe y razón</span>
+          <span class="keyword">Virtud</span>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:rgba(232,184,75,0.1);border-radius:8px;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;">
+          <strong style="color:var(--gold)">Conexión con SST:</strong> La investigación sistemática de riesgos como práctica ética. El profesional de SST como científico del cuidado.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="tab-content" id="tab2">
+    <div class="personaje-left">
+      <div class="personaje-name">Santo Tomás<br>de Aquino</div>
+      <div class="personaje-dates">1225 — 1274 · Roccasseca, Italia</div>
+      <p class="personaje-desc">El "Doctor Angélico". Uno de los filósofos más influyentes de la historia. Heredero de Aristóteles, consideró la <strong>razón y la virtud</strong> como elementos esenciales para la vida ética.</p>
+      <p class="personaje-desc">En su magna obra <em>Summa Theologica</em>, desarrolló un sistema ético completo: respeto a la dignidad humana, promoción del bien común y la justicia como virtud cardinal.</p>
+      <div class="aportes-list">
+        <div class="aporte-item"><div class="aporte-dot"></div>Síntesis del pensamiento griego y cristiano</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Ética de las virtudes: camino hacia la perfección humana</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Teoría del bien común como fundamento de la economía y política</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Unión intrínseca de Fe y Razón para comprender la realidad</div>
+      </div>
+    </div>
+    <div class="personaje-right">
+      <div class="personaje-card">
+        <div class="personaje-avatar">✍️</div>
+        <div class="personaje-label">Legado principal</div>
+        <div class="personaje-quote">"La virtud es el estado del ser humano que lo conduce hacia la perfección."</div>
+        <div class="keyword-tags">
+          <span class="keyword">Virtud</span>
+          <span class="keyword">Bien Común</span>
+          <span class="keyword">Justicia</span>
+          <span class="keyword">Dignidad</span>
+          <span class="keyword">Summa Theologica</span>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:rgba(232,184,75,0.1);border-radius:8px;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;">
+          <strong style="color:var(--gold)">Conexión con SST:</strong> El bien común como criterio para las decisiones de seguridad. Proteger la vida: virtud cardinal del profesional.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="tab-content" id="tab3">
+    <div class="personaje-left">
+      <div class="personaje-name">Bartolomé<br>de las Casas</div>
+      <div class="personaje-dates">1484 — 1566 · España / América</div>
+      <p class="personaje-desc">Abogado español convertido en defensor de los pueblos indígenas tras escuchar la predicación de Fray Antonio de Montesinos: <strong>"¿Acaso éstos no son hombres?"</strong></p>
+      <p class="personaje-desc">Abandonó su lealtad a la Corona española para asumir una lealtad con el pobre. Su obra <em>Brevísima relación de la destrucción de las Indias</em> (1552) es el primer gran tratado latinoamericano de derechos humanos.</p>
+      <div class="aportes-list">
+        <div class="aporte-item"><div class="aporte-dot"></div>Máximo representante de los DDHH en América Latina</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Defensor de la dignidad indígena como personas con alma</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Crítico acérrimo del maltrato, abusos y atrocidades</div>
+        <div class="aporte-item"><div class="aporte-dot"></div>Precursor del derecho internacional humanitario</div>
+      </div>
+    </div>
+    <div class="personaje-right">
+      <div class="personaje-card">
+        <div class="personaje-avatar">⚖️</div>
+        <div class="personaje-label">Legado principal</div>
+        <div class="personaje-quote">"En el rostro del más vulnerable encontramos el rostro de Cristo y la exigencia de la justicia."</div>
+        <div class="keyword-tags">
+          <span class="keyword">DDHH</span>
+          <span class="keyword">Dignidad</span>
+          <span class="keyword">Justicia</span>
+          <span class="keyword">Vulnerables</span>
+          <span class="keyword">Denuncia</span>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:rgba(232,184,75,0.1);border-radius:8px;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.6;">
+          <strong style="color:var(--gold)">Conexión con SST:</strong> El trabajador vulnerable como sujeto de derechos. El profesional de SST como defensor de dignidad laboral.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 4 — PRINCIPIOS FILOSÓFICOS
+═══════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="s4-header">
+    <span class="section-tag">Parte 2</span>
+    <h2 style="margin-top:8px">Principios y Valores de Nuestra Filosofía Institucional</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:6px;">La perspectiva de la USTA para responder a los retos contemporáneos</p>
+  </div>
+  <div class="principios-grid">
+    <div class="principio-card" style="--accent:var(--teal)">
+      <div class="pc-icon">🌿</div>
+      <div class="pc-num">PRINCIPIO 01</div>
+      <div class="pc-title">Formación<br>en Virtudes</div>
+      <div class="pc-desc">La ética de las virtudes es el paradigma de la USTA. La virtud fusiona razón y sensibilidad: comprende la realidad <em>y</em> la transforma. El experto virtuoso ejerce su saber desde la empatía, la bondad y la caridad.</div>
+      <div class="pc-keywords">
+        <span class="pc-kw">Aristóteles</span>
+        <span class="pc-kw">Razón práctica</span>
+        <span class="pc-kw">Empatía</span>
+        <span class="pc-kw">Fe y Razón</span>
+      </div>
+    </div>
+    <div class="principio-card" style="--accent:var(--gold)">
+      <div class="pc-icon">🌀</div>
+      <div class="pc-num">PRINCIPIO 02</div>
+      <div class="pc-title">La Persona como ser Multidimensional</div>
+      <div class="pc-desc">El personalismo tomista: la persona es un <em>ser en proyecto</em> (proiectum), perfectible pero no perfecto, en relación permanente con el otro y lo otro. Siete dimensiones esenciales de su ser.</div>
+      <div class="pc-keywords">
+        <span class="pc-kw">Corporeidad</span>
+        <span class="pc-kw">Libertad</span>
+        <span class="pc-kw">Trascendencia</span>
+        <span class="pc-kw">Comunicación</span>
+      </div>
+    </div>
+    <div class="principio-card" style="--accent:#A78BFA">
+      <div class="pc-icon">🎯</div>
+      <div class="pc-num">PRINCIPIO 03</div>
+      <div class="pc-title">Formación<br>Integral</div>
+      <div class="pc-desc">La integralidad es la conducción del ser humano hacia su estado perfecto: autonomía y libertad. Desde la excelencia académica hasta la magnificencia ética. El egresado tomasino analiza la realidad para transformarla.</div>
+      <div class="pc-keywords">
+        <span class="pc-kw">Perfección</span>
+        <span class="pc-kw">Autonomía</span>
+        <span class="pc-kw">Excelencia</span>
+        <span class="pc-kw">Transformación</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 5 — FORMACIÓN EN VIRTUDES (detalle)
+═══════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="s5-header">
+    <span class="section-tag" style="border-color:rgba(255,255,255,0.4);color:rgba(255,255,255,0.8);">Principio 01 — Profundidad</span>
+    <h2 style="margin-top:8px">La Formación en Virtudes</h2>
+  </div>
+  <div class="s5-body">
+    <div class="virtud-left">
+      <p>La ética se ha vuelto <strong>"cosmética"</strong> (Adela Cortina): el mundo cayó en la tentación del "todo vale", priorizando intereses particulares sobre el <strong>Bien Común</strong>.</p>
+      <p>La moral (<em>del latín: costumbres, hábitos</em>) precede a la ética. Aristóteles en la <em>Ética a Nicómaco</em> introduce el vocablo <strong>ETHOS</strong>: carácter, temple.</p>
+
+      <div class="accordion">
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            ¿Qué es la virtud en Tomás de Aquino? <span class="acc-arrow">▼</span>
+          </div>
+          <div class="acc-body">
+            La virtud es el <strong>camino hacia la perfección</strong> (Dios). Combina conocimiento científico-racional con la práctica del saber humano y sensible. No es abstracta: se concreta en <em>juicio racional</em> y <em>acto de bondad</em>.
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            ¿Cuál es su doble propósito? <span class="acc-arrow">▼</span>
+          </div>
+          <div class="acc-body">
+            <strong>1. Comprender la realidad</strong> en sus dimensiones materiales, sociales, éticas.<br>
+            <strong>2. Transformarla</strong>: cambiar las situaciones injustas. El virtuoso no solo sabe, sino que actúa con bondad.
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            ¿Cómo aplica en las profesiones de hoy? <span class="acc-arrow">▼</span>
+          </div>
+          <div class="acc-body">
+            Desde mediados del siglo XX, hay un divorcio entre las profesiones y la ética. La ética sirve para <strong>cualificar las relaciones</strong>, desarrollar confianza y comprometer a cualquier organización humana.
+          </div>
+        </div>
+        <div class="acc-item">
+          <div class="acc-header" onclick="toggleAcc(this)">
+            Virtud y SST: ¿qué significa en tu campo? <span class="acc-arrow">▼</span>
+          </div>
+          <div class="acc-body">
+            El profesional de SST virtuoso no solo cumple normativas: actúa desde la <strong>empatía con el trabajador</strong>, la bondad en las decisiones de riesgo, y la caridad al identificar al más vulnerable. Es experto <em>y</em> es buena persona.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="virtud-right">
+      <div style="font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.2em;color:var(--teal-light);text-transform:uppercase;margin-bottom:20px;">Síntesis tomista de la virtud</div>
+      <div class="virtue-diagram">
+        <div class="vd-box top">Fe + Razón</div>
+        <div class="vd-arrow">↓</div>
+        <div class="vd-box mid">Virtud = Comprensión + Transformación</div>
+        <div class="vd-arrow">↓</div>
+        <div class="vd-box bot">Empatía · Bondad · Caridad · Justicia</div>
+        <div class="vd-arrow">↓</div>
+        <div class="vd-box top" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);background:var(--navy);border:1px solid rgba(0,155,154,0.3)">Perfección: Autonomía y Libertad</div>
+      </div>
+      <div class="virtud-quote">
+        "La virtud es la puesta en escena de lo más humano: la racionalidad del homo sapiens combinada con la sensibilidad del corazón."
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 6 — SER MULTIDIMENSIONAL
+═══════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="s6-header">
+    <span class="section-tag">Principio 02 — Profundidad</span>
+    <h2 style="margin-top:8px">La Persona como Ser Multidimensional</h2>
+  </div>
+  <div class="s6-body">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:24px;">
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);text-align:center;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;">Toca cada dimensión</div>
+      <div class="dim-wheel">
+        <div class="dim-center">Persona<br>en<br>proyecto</div>
+        <div class="dim-item" onclick="selectDim(0,'Corporeidad','Nuestra naturaleza física y material. El cuerpo como primer territorio de la salud, el trabajo y el cuidado. En SST: la corporeidad es la dimensión más visible del riesgo.')"><div class="dim-emoji">🫀</div><div class="dim-label">Cuerpo</div></div>
+        <div class="dim-item" onclick="selectDim(1,'Interioridad','La vida interior, la conciencia, el mundo subjetivo. La capacidad de reflexión y autoconocimiento que fundamenta toda decisión ética.')"><div class="dim-emoji">🧠</div><div class="dim-label">Interior</div></div>
+        <div class="dim-item" onclick="selectDim(2,'Comunicación','Somos seres de lenguaje y diálogo. La comunicación es constitutiva de la persona y esencial para la cultura de seguridad en las organizaciones.')"><div class="dim-emoji">🗣️</div><div class="dim-label">Comunicar</div></div>
+        <div class="dim-item" onclick="selectDim(3,'Afrontamiento','La capacidad de enfrentar la adversidad, el riesgo y los límites de la existencia con resiliencia y sentido.')"><div class="dim-emoji">💪</div><div class="dim-label">Afrontar</div></div>
+        <div class="dim-item" onclick="selectDim(4,'Libertad','La capacidad de elegir, de auto-dirigir la propia vida. Fundamento de la responsabilidad ética en el trabajo.')"><div class="dim-emoji">🕊️</div><div class="dim-label">Libertad</div></div>
+        <div class="dim-item" onclick="selectDim(5,'Trascendencia','La apertura hacia algo más grande que uno mismo: la naturaleza, lo espiritual, el otro, el sentido de la vida.')"><div class="dim-emoji">✨</div><div class="dim-label">Trascender</div></div>
+        <div class="dim-item" style="top:50%;right:-60px;transform:translateY(-50%);width:70px;height:70px;" onclick="selectDim(6,'Compromiso','La capacidad de responder ante el otro y la sociedad. El compromiso es el lazo que une al profesional con su comunidad.')"><div class="dim-emoji">🤝</div><div class="dim-label">Compromiso</div></div>
+      </div>
+    </div>
+    <div class="dim-detail" id="dimDetail">
+      <h3>Las 7 dimensiones del ser</h3>
+      <p>El personalismo tomista postula que la persona es un <strong style="color:var(--teal-light)">ser en proyecto</strong> (proiectum): perfectible, en construcción permanente, encaminada hacia fines. No es perfecta, pero puede perfeccionarse.</p>
+      <p>Está en relación permanente con el otro y con lo otro. Toca cada dimensión para explorarla en profundidad.</p>
+      <div class="kant-grid" style="margin-top:24px;">
+        <div class="kant-box ser">
+          <div class="kant-box-title">SER</div>
+          <div class="kant-box-desc">Naturaleza física, cósmica y espiritual. ¿Quién soy como persona?</div>
+        </div>
+        <div class="kant-box hacer">
+          <div class="kant-box-title">HACER</div>
+          <div class="kant-box-desc">Saberes prácticos. La especialidad del conocimiento: SST, logística, gerencia.</div>
+        </div>
+        <div class="kant-box obrar">
+          <div class="kant-box-title">OBRAR</div>
+          <div class="kant-box-desc">Actitudes y comportamientos para transformar el mundo en perspectiva holística.</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;padding:16px;background:rgba(0,155,154,0.1);border-radius:10px;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.7;border:1px solid rgba(0,155,154,0.2);">
+        💡 <strong style="color:var(--teal-light)">Reflexión:</strong> ¿Cómo vas en tu proyecto de vida? ¿Eres feliz? ¿Te realizas como persona y como profesional? Este equilibrio físico, mental y espiritual es la base de toda conducta ética.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 7 — FORMACIÓN INTEGRAL
+═══════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="s7-header">
+    <span class="section-tag" style="border-color:rgba(26,43,74,0.4);color:var(--navy)">Principio 03 — Profundidad</span>
+    <h2 style="margin-top:8px">Formación Integral</h2>
+  </div>
+  <div class="s7-body">
+    <div class="s7-left">
+      <p style="font-size:15px;line-height:1.8;color:var(--text);margin-bottom:14px;">La integralidad se concibe como la <strong>conducción y promoción del ser humano hacia su estado perfecto</strong>. Un proceso voluntario, dinámico y teleológico que busca la excelencia como meta suprema.</p>
+      <p style="font-size:14px;line-height:1.8;color:var(--text);margin-bottom:20px;">Ese estado ideal no es nada más que la obtención de la <strong>autonomía y la libertad</strong>: practicar las virtudes, reconocer la propia dignidad y la dignidad de los otros.</p>
+
+      <div class="formacion-steps">
+        <div class="fs-item">
+          <div class="fs-num">1</div>
+          <div class="fs-content">
+            <h4>Excelencia académica e intelectual</h4>
+            <p>Conocer profundamente la realidad y sus problemáticas para tener criterio fundamentado.</p>
+          </div>
+        </div>
+        <div class="fs-item" style="border-left-color:var(--gold)">
+          <div class="fs-num" style="color:var(--gold)">2</div>
+          <div class="fs-content">
+            <h4>Magnificencia ética en las virtudes</h4>
+            <p>No basta saber: hay que actuar con bondad, empatía y sentido del bien común.</p>
+          </div>
+        </div>
+        <div class="fs-item" style="border-left-color:var(--navy)">
+          <div class="fs-num" style="color:var(--navy)">3</div>
+          <div class="fs-content">
+            <h4>Capacidad de análisis y transformación</h4>
+            <p>El egresado tomasino propone soluciones a los problemas que nos alejan de la perfección humana.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="s7-right">
+      <div class="perfil-tomasino">
+        <div class="pt-title">✦ Perfil del Egresado Tomasino</div>
+        <div class="pt-list">
+          <div class="pt-row"><span class="pt-icon">🧭</span> Analiza el entorno con criterio ético</div>
+          <div class="pt-row"><span class="pt-icon">🛠️</span> Propone soluciones con fundamento científico</div>
+          <div class="pt-row"><span class="pt-icon">🤲</span> Actúa desde la solidaridad y el bien común</div>
+          <div class="pt-row"><span class="pt-icon">🌿</span> Defiende la vida humana y no humana</div>
+          <div class="pt-row"><span class="pt-icon">🔗</span> Construye vínculos desde la dignidad</div>
+          <div class="pt-row"><span class="pt-icon">⚖️</span> Ejerce la justicia como virtud cardinal</div>
+        </div>
+      </div>
+      <div class="big-quote">
+        "Una sociedad fraterna donde la dignidad humana, la justicia y el bien común son los valores esenciales desde los cuales se promueve y defiende la vida en todas sus especies."
+      </div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:8px;">— USTA, Filosofía Institucional</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+  SLIDE 8 — REFLEXIÓN FINAL
+═══════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="reflexion-content">
+    <div class="reflexion-tag">✦ Cierre de clase · Reflexión activa</div>
+    <h2 class="reflexion-title">¿Cómo vives el<br><em style="color:var(--gold)">Humanismo Tomista</em><br>en tu práctica de SST?</h2>
+    <div class="reflexion-questions">
+      <div class="rq">Desde tu rol en SST: ¿cómo promueves la dignidad del trabajador más allá del cumplimiento normativo?</div>
+      <div class="rq">¿Cuáles virtudes tomistas (empatía, bondad, justicia) ejerces conscientemente en tu trabajo cotidiano?</div>
+      <div class="rq">¿Cómo equilibras tu dimensión de Ser, Hacer y Obrar como profesional integral?</div>
+    </div>
+    <div class="actividad-box">
+      <div class="act-icon">✏️</div>
+      <div class="act-text">
+        <h4>Actividad de cierre · 5 minutos</h4>
+        <p>Escribe una situación real de tu trabajo donde aplicaste (o deberías haber aplicado) alguno de los principios tomistas vistos hoy. Compártela voluntariamente con el grupo.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV BAR -->
+<nav class="nav-bar">
+  <button class="nav-btn" onclick="prevSlide()">←</button>
+  <div class="nav-dots" id="navDots"></div>
+  <button class="nav-btn" onclick="nextSlide()">→</button>
+  <span class="slide-counter" id="counter">1 / 9</span>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let current = 0;
+
+  // Build dots
+  const dotsContainer = document.getElementById('navDots');
+  const slideNames = ['Portada','Intro','Orden','Personajes','Principios','Virtudes','Multidim.','Integralidad','Reflexión'];
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.title = slideNames[i] || `Diapositiva ${i+1}`;
+    d.onclick = () => goTo(i);
+    dotsContainer.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    slides[current].classList.add('exit');
+    setTimeout(() => slides[current].classList.remove('exit'), 600);
+    current = (n + totalSlides) % totalSlides;
+    slides[current].classList.add('active');
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    document.getElementById('counter').textContent = `${current + 1} / ${totalSlides}`;
+  }
+
+  function nextSlide() { goTo(current + 1); }
+  function prevSlide() { goTo(current - 1); }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevSlide();
+  });
+
+  // Tabs
+  function openTab(idx) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
+  }
+
+  // Accordion
+  function toggleAcc(header) {
+    const body = header.nextElementSibling;
+    const isOpen = header.classList.contains('open');
+    document.querySelectorAll('.acc-header.open').forEach(h => {
+      h.classList.remove('open');
+      h.nextElementSibling.classList.remove('open');
+    });
+    if (!isOpen) { header.classList.add('open'); body.classList.add('open'); }
+  }
+
+  // Dimension selector
+  const dimDetails = [
+    { name: 'Corporeidad', text: 'Nuestra naturaleza física y material. El cuerpo como primer territorio de la salud, el trabajo y el cuidado. En SST: la corporeidad es la dimensión más visible del riesgo. Cuidar el cuerpo del trabajador es el acto ético más concreto.' },
+    { name: 'Interioridad', text: 'La vida interior, la conciencia, el mundo subjetivo. La capacidad de reflexión y autoconocimiento que fundamenta toda decisión ética profesional. Sin interioridad no hay integridad.' },
+    { name: 'Comunicación', text: 'Somos seres de lenguaje y diálogo. La comunicación es constitutiva de la persona y esencial para la cultura de seguridad. Las capacitaciones, las alertas, el reporte de incidentes: todos son actos comunicativos éticos.' },
+    { name: 'Afrontamiento', text: 'La capacidad de enfrentar la adversidad, el riesgo y los límites de la existencia con resiliencia y sentido. En SST: gestionar el accidente sin evasión, con responsabilidad y aprendizaje.' },
+    { name: 'Libertad', text: 'La capacidad de elegir, de auto-dirigir la propia vida. Fundamento de la responsabilidad ética en el trabajo. El trabajador libre es el que actúa con seguridad por convicción, no por miedo a la sanción.' },
+    { name: 'Trascendencia', text: 'La apertura hacia algo más grande que uno mismo: la naturaleza, lo espiritual, el otro, el sentido de la vida. En SST: preguntarse por el sentido del trabajo seguro y por qué vale la pena cuidar la vida.' },
+    { name: 'Compromiso', text: 'La capacidad de responder ante el otro y la sociedad. El compromiso es el lazo que une al profesional con su comunidad. En SST: el compromiso con el trabajador va más allá del contrato, es un compromiso ético con la dignidad humana.' },
+  ];
+
+  function selectDim(idx, name, text) {
+    document.querySelectorAll('.dim-item').forEach((el, i) => el.classList.toggle('selected', i === idx));
+    const d = dimDetails[idx];
+    document.getElementById('dimDetail').innerHTML = `
+      <h3>${d.name}</h3>
+      <p style="font-size:15px;line-height:1.8;color:rgba(255,255,255,0.8);margin-bottom:20px;">${d.text}</p>
+      <div class="kant-grid">
+        <div class="kant-box ser"><div class="kant-box-title">SER</div><div class="kant-box-desc">¿Cómo vive esta dimensión en tu naturaleza más profunda?</div></div>
+        <div class="kant-box hacer"><div class="kant-box-title">HACER</div><div class="kant-box-desc">¿Cómo la aplicas en tu práctica profesional de SST?</div></div>
+        <div class="kant-box obrar"><div class="kant-box-title">OBRAR</div><div class="kant-box-desc">¿Qué decisión concreta podrías tomar desde aquí hoy?</div></div>
+      </div>
+    `;
+  }
+
+  // Timer (40 min = 2400s)
+  const totalTime = 40 * 60;
+  let elapsed = 0;
+  setInterval(() => {
+    elapsed++;
+    const pct = Math.min((elapsed / totalTime) * 100, 100);
+    document.getElementById('timerFill').style.width = pct + '%';
+    const m = Math.floor(elapsed / 60);
+    const s = elapsed % 60;
+    document.getElementById('timerLabel').textContent = `${m}:${s.toString().padStart(2,'0')} / 40:00`;
+  }, 1000);
+</script>
+</body>
+</html>

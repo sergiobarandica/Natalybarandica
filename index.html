@@ -673,15 +673,15 @@
   }
   .dim-wheel {
     position: relative;
-    width: 280px;
-    height: 280px;
+    width: 360px;
+    height: 360px;
     margin: 0 auto;
   }
   .dim-center {
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 100px; height: 100px;
+    width: 110px; height: 110px;
     border-radius: 50%;
     background: var(--teal);
     display: flex; align-items: center; justify-content: center;
@@ -715,14 +715,16 @@
   }
   .dim-item .dim-emoji { font-size: 18px; }
   .dim-item .dim-label { font-size: 9px; }
-  /* positions */
-  .dim-item:nth-child(1) { top: -10px; left: 50%; transform: translateX(-50%); }
-  .dim-item:nth-child(2) { top: 30px; right: -10px; }
-  .dim-item:nth-child(3) { bottom: 30px; right: -10px; }
-  .dim-item:nth-child(4) { bottom: -10px; left: 50%; transform: translateX(-50%); }
-  .dim-item:nth-child(5) { bottom: 30px; left: -10px; }
-  .dim-item:nth-child(6) { top: 30px; left: -10px; }
-  .dim-item:nth-child(7) { top: 50%; right: -40px; transform: translateY(-50%); }
+  /* Posicionamiento radial simétrico: 7 nodos, radio=130px, centro=180px,180px */
+  /* Contenedor 360x360. Nodo size: 76px. Inicio: 270° (arriba), paso 51.4° horario */
+  .dim-item { width: 76px; height: 76px; }
+  .dim-item:nth-child(2) { top: 12px;  left: 142px; }  /* 270° arriba          */
+  .dim-item:nth-child(3) { top: 61px;  left: 244px; }  /* 321° arriba-derecha  */
+  .dim-item:nth-child(4) { top: 171px; left: 269px; }  /* 13°  derecha         */
+  .dim-item:nth-child(5) { top: 259px; left: 198px; }  /* 64°  abajo-derecha   */
+  .dim-item:nth-child(6) { top: 259px; left: 86px;  }  /* 116° abajo-izquierda */
+  .dim-item:nth-child(7) { top: 171px; left: 15px;  }  /* 167° izquierda       */
+  .dim-item:nth-child(8) { top: 61px;  left: 40px;  }  /* 219° arriba-izquierda*/
   .dim-detail {
     color: rgba(255,255,255,0.75);
   }
@@ -1374,7 +1376,7 @@
         <div class="dim-item" onclick="selectDim(3,'Afrontamiento','La capacidad de enfrentar la adversidad, el riesgo y los límites de la existencia con resiliencia y sentido.')"><div class="dim-emoji">💪</div><div class="dim-label">Afrontar</div></div>
         <div class="dim-item" onclick="selectDim(4,'Libertad','La capacidad de elegir, de auto-dirigir la propia vida. Fundamento de la responsabilidad ética en el trabajo.')"><div class="dim-emoji">🕊️</div><div class="dim-label">Libertad</div></div>
         <div class="dim-item" onclick="selectDim(5,'Trascendencia','La apertura hacia algo más grande que uno mismo: la naturaleza, lo espiritual, el otro, el sentido de la vida.')"><div class="dim-emoji">✨</div><div class="dim-label">Trascender</div></div>
-        <div class="dim-item" style="top:50%;right:-60px;transform:translateY(-50%);width:70px;height:70px;" onclick="selectDim(6,'Compromiso','La capacidad de responder ante el otro y la sociedad. El compromiso es el lazo que une al profesional con su comunidad.')"><div class="dim-emoji">🤝</div><div class="dim-label">Compromiso</div></div>
+        <div class="dim-item" onclick="selectDim(6,'Compromiso','La capacidad de responder ante el otro y la sociedad. El compromiso es el lazo que une al profesional con su comunidad.')"><div class="dim-emoji">🤝</div><div class="dim-label">Compromiso</div></div>
       </div>
     </div>
     <div class="dim-detail" id="dimDetail">
